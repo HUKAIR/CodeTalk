@@ -62,6 +62,7 @@ codetalk console --serve --project .        # reading room + search + local writ
 codetalk review --serve --project .         # review the current uncommitted diff
 codetalk blame path/to/file.py:20-40         # inspect line-level recorded decisions
 codetalk search cache                       # search original notes and cached context
+codetalk search cache --json                # structured results with source health
 ```
 
 A fresh clone may have no uncommitted diff or recorded decision notes. CodeTalk
@@ -91,6 +92,19 @@ codetalk web --project . --no-llm
 This binds `127.0.0.1` and returns deterministic grounded listings with model calls
 disabled. Optional synthesis follows provider configuration; it is not required
 for the reading room, search or review.
+
+`search --json` returns a versioned object (`schema_version: 1`) with `question`,
+`results`, and `source_health`. Results retain original breadcrumb and commit-text
+hits before cached narratives. Each consulted source reports `complete`, `degraded`,
+or `unavailable`, with bounded reason codes, a claim limitation, and a next action.
+A successful read with no matches is distinct from a failed source read.
+
+The narrative cache is required for this explicit JSON mode: an unreadable cache
+or search index exits with code 2 and no JSON on stdout. Optional Git failures can
+return cached results with a source limitation. Cache matches are limited to eight
+and report truncation; direct Git matches are not cut to that limit. Health describes
+this operation's consulted sources, not proof that all historical evidence exists.
+Default text output and the MCP search response keep their existing format.
 
 ## Keep the reasons
 
