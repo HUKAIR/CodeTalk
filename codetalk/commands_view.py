@@ -5,7 +5,7 @@ from pathlib import Path
 
 from .cache import Cache
 from .config import load_config
-from .search import topic_search
+from .search import topic_search, topic_search_json
 
 
 def _cache_db_path():
@@ -109,11 +109,24 @@ def review_cmd(args):
 
 
 def search_cmd(args):
-    """主题级零-LLM 召回:装配 cache → topic_search → 打印。无 key 也能用。"""
+    """主题级零-LLM 召回;显式 JSON 出口保留必需缓存失败语义。"""
     pp = Path(args.project).resolve()
-    cache = Cache(_cache_db_path())
-    text = topic_search(cache, pp, args.question)
-    cache.close()
+    as_json = getattr(args, "as_json", False)
+    try:
+        cache = Cache(_cache_db_path())
+    except Exception:
+        if as_json:
+            return _fail("缓存查询失败")
+        raise
+    try:
+        if as_json:
+            text, error = topic_search_json(cache, pp, args.question)
+            if error:
+                return _fail(error)
+        else:
+            text = topic_search(cache, pp, args.question)
+    finally:
+        cache.close()
     print(text)
     return 0
 

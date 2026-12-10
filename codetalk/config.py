@@ -131,7 +131,7 @@ def redact_data(obj):
     故 secret 必须在「未编码的原始连续文本」上脱敏。非字符串叶子原样返回。"""
     if isinstance(obj, str):
         return redact_secrets(obj)
-    if isinstance(obj, list):
+    if isinstance(obj, (list, tuple)):
         return [redact_data(x) for x in obj]
     if isinstance(obj, dict):
         return {k: redact_data(v) for k, v in obj.items()}

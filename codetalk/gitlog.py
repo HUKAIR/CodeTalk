@@ -140,10 +140,11 @@ def tracked_files(project_path):
         return None
 
 
-def merge_breadcrumbs(narrative, project_path, sha):
+def merge_breadcrumbs(narrative, project_path, sha, *, strict=False):
     """命中 SHA 的缓存叙事 ∪ commit body 面包屑(去重,叙事在前、面包屑在后)。
     返回 (decisions, risks, rejected);等价缓存项移除,全文保留在现算位置。"""
-    body = commit_body(project_path, sha)
+    body = (commit_body(project_path, sha, strict=True) if strict
+            else commit_body(project_path, sha))
     decisions, watches = parse_breadcrumbs(body)
     decs = merge_breadcrumb_values(narrative.get("decisions") or [], decisions)
     risks = merge_breadcrumb_values(narrative.get("risks") or [], watches)
@@ -215,11 +216,13 @@ def prior_commit(project_path, sha, files):
     return out[0] if out and _SHA_RE.match(out[0]) else ""
 
 
-def commit_body(project_path, sha):
-    """单 commit 的 message body(供面包屑收割)。失败返回 ''。"""
+def commit_body(project_path, sha, *, strict=False):
+    """单 commit 的 message body;默认软失败,strict 供调用方记录读取健康。"""
     try:
         return _git(["show", "-s", "--format=%b", sha], project_path).strip()
     except (RuntimeError, OSError, subprocess.TimeoutExpired):
+        if strict:
+            raise
         return ""
 
 

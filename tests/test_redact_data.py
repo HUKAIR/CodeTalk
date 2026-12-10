@@ -21,6 +21,12 @@ class TestRedactData(unittest.TestCase):
         self.assertEqual(out["c"]["d"], "plain prose")   # 非 secret 原样
         self.assertEqual(out["b"][1], 3)                 # 非字符串原样
 
+    def test_redacts_tuple_leaves_before_json_encoding(self):
+        secret = "sk-" + "x" * 32
+        out = redact_data({"lines": [("Vibe-Decision", secret)]})
+        self.assertNotIn(secret, json.dumps(out))
+        self.assertEqual(out["lines"][0], ["Vibe-Decision", "[REDACTED]"])
+
     def test_put_narrative_redacts_quoted_keyvalue_before_dumps(self):
         # 旧版 redact_secrets(json.dumps(...)) 在转义后脱敏,key="value" 漏网落盘
         c = Cache(":memory:")

@@ -102,6 +102,8 @@ def _build_parser():
     sea = _proj(sub.add_parser(
         "search", help="主题级『当初为什么』召回:全仓按关键词找相关 commit(零 LLM)"))
     sea.add_argument("question", help="主题/关键词(纯英文需 ≥3 字符;含中文 2 字即可)")
+    sea.add_argument("--json", action="store_true", dest="as_json",
+                     help="结构化结果与本次读取的来源健康")
     rcp = _proj(sub.add_parser(
         "recap",
         help="会话摘要:索引页(全部会话按日期分组)+ 详情页(结论先行逐轮卡片,零 LLM)"))
